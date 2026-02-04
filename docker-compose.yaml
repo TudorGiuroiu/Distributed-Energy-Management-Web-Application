@@ -1,0 +1,153 @@
+version: '3.8'
+
+services:
+  db1:
+    image: postgres:latest
+    container_name: postgres_db_devices_container
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: devices-db
+    ports:
+      - '5433:5432'
+    networks:
+      - my_network
+
+  db2:
+    image: postgres:latest
+    container_name: postgres_db_users_container
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: users-db
+    ports:
+      - '5432:5432'
+    networks:
+      - my_network
+
+  db3:
+    image: postgres:latest
+    container_name: postgres_db_monitoring_container
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: monitoring-db
+    ports:
+      - '5434:5432'
+    networks:
+      - my_network
+
+  db4:
+    image: postgres:latest
+    container_name: postgres_db_chat_container
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: chat-db
+    ports:
+      - '5435:5432'
+    networks:
+      - my_network
+
+  user-microservice:
+    build:
+      context: ./user-microservice
+      dockerfile: ./Dockerfile
+    deploy:
+      replicas: 2
+    environment:
+      - DB=db2
+      - PORT=5432
+    networks:
+      - my_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.user-microservice.rule=Host(`user-microservice.localhost`)"
+      - "traefik.http.services.user-microservice.loadbalancer.server.port=8080"
+
+  device-microservice:
+    build:
+      context: ./device-microservice/
+      dockerfile: ./Dockerfile
+    deploy:
+      replicas: 2
+    environment:
+      - DB=db1
+      - PORT=5432
+    networks:
+      - my_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.device-microservice.rule=Host(`device-microservice.localhost`)"
+      - "traefik.http.services.device-microservice.loadbalancer.server.port=8081"
+
+  mon-comm-microservice:
+    build:
+      context: ./mon-comm-microservice/
+      dockerfile: ./Dockerfile
+    deploy:
+      replicas: 2
+    environment:
+      - DB=db3
+      - PORT=5432
+    networks:
+      - my_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mon-comm-microservice.rule=Host(`mon-comm-microservice.localhost`)"
+      - "traefik.http.services.mon-comm-microservice.loadbalancer.server.port=8082"
+
+  chat-microservice:
+    build:
+      context: ./chat-microservice/
+      dockerfile: ./Dockerfile
+    deploy:
+      replicas: 2
+    environment:
+      - DB=db4
+      - PORT=5432
+    networks:
+      - my_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chat-microservice.rule=Host(`chat-microservice.localhost`)"
+      - "traefik.http.services.chat-microservice.loadbalancer.server.port=8083"
+
+  react-app:
+    build:
+      context: ./front-end
+      dockerfile: ./Dockerfile
+    ports:
+      - "3000:5173"
+    stdin_open: true
+    tty: true
+    networks:
+      - my_network
+
+  reverse-proxy:
+    image: traefik:v3.2
+    command:
+      - --api.insecure=true
+      - --providers.docker
+      - --accesslog=true
+      - --accesslog.filepath=/var/log/traefik/access.log
+      - --entrypoints.web.address=:80
+    ports:
+      - "81:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - traefik_logs:/var/log/traefik
+    networks:
+      - my_network
+    environment:
+      - TRAEFIK_LOG_LEVEL=DEBUG
+
+networks:
+  my_network:
+    driver: bridge
+
+volumes:
+  traefik_logs:
+    driver: local
+
