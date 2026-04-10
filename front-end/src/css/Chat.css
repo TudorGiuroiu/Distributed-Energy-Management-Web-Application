@@ -1,62 +1,64 @@
 .chat-container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
 .messages-container {
-    max-height: 400px;
-    overflow-y: auto;
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .message-box {
-    padding: 0.5rem 1rem;
-    border-radius: 12px;
-    max-width: 60%;
-    word-wrap: break-word;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  max-width: 60%;
+  word-wrap: break-word;
 }
 
 .message-box.sender {
-    align-self: flex-end;
-    background-color: #d1e7dd;
-    color: #0f5132;
+  align-self: flex-end;
+  background-color: #d1e7dd;
+  color: #0f5132;
 }
 
 .message-box.receiver {
-    align-self: flex-start;
-    background-color: #f8d7da;
-    color: #842029;
+  align-self: flex-start;
+  background-color: #f8d7da;
+  color: #842029;
 }
 
 .typing-notification {
-    padding: 0.5rem 1rem;
-    background-color: #f0f0f0;
-    color: #888;
-    border-radius: 8px;
-    max-width: 60%;
-    align-self: flex-start;
-    font-style: italic;
+  padding: 0.5rem 1rem;
+  background-color: #f0f0f0;
+  /* Darkened from #888 to #555 to meet 4.5:1 contrast requirement */
+  color: #555;
+  border-radius: 8px;
+  max-width: 60%;
+  align-self: flex-start;
+  font-style: italic;
 }
 
 .seen-notification {
-    padding: 0.5rem 1rem;
-    background-color: #e0f7fa;
-    color: #006064;
-    border-radius: 8px;
-    max-width: 60%;
-    align-self: flex-start;
-    font-style: italic;
+  padding: 0.5rem 1rem;
+  background-color: #e0f7fa;
+  color: #006064;
+  border-radius: 8px;
+  max-width: 60%;
+  align-self: flex-start;
+  font-style: italic;
 }
 
 .message-timestamp {
-    font-size: 0.8rem;
-    color: #666;
-    text-align: right;
-    margin-top: 0.2rem;
+  font-size: 0.8rem;
+  /* Darkened from #666 to #444 to ensure readability against the green/red backgrounds */
+  color: #444;
+  text-align: right;
+  margin-top: 0.2rem;
 }

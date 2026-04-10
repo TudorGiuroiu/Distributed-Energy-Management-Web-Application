@@ -1,38 +1,55 @@
-type Callback = (data: any | null, status: number, error: any | null) => void;
+// 1. Use a Generic <T> to allow the caller to define the expected response type.
+// 2. Use 'unknown' instead of 'any' for errors to enforce safer error handling.
+type Callback<T = unknown> = (
+  data: T | null,
+  status: number,
+  error: unknown | null,
+) => void;
 
-function performRequest(
-    request: RequestInfo,
-    callback: Callback,
-    token?: string
+function performRequest<T = unknown>(
+  request: RequestInfo,
+  callback: Callback<T>,
+  token?: string,
 ): void {
-    const headers: HeadersInit = new Headers();
-    if (request instanceof Request) {
-        const existingHeaders = request.headers;
-        existingHeaders.forEach((value, key) => {
-            headers.append(key, value);
-        });
-    }
+  const headers = new Headers();
 
-    if (token) headers.append("Authorization", `Bearer ${token}`);
+  if (request instanceof Request) {
+    request.headers.forEach((value, key) => {
+      headers.append(key, value);
+    });
+  }
 
-    fetch(request, { headers })
-        .then((response) => {
-            if (response.ok) {
-                const contentType = response.headers.get("Content-Type");
+  if (token) {
+    headers.append("Authorization", `Bearer ${token}`);
+  }
 
-                if (contentType && contentType.includes("json"))
-                    response
-                        .json()
-                        .then((json) => callback(json, response.status, null));
-                else callback(null, response.status, null);
-            } else {
-                callback(null, response.status, null);
-            }
-        })
-        .catch((err) => {
-            // Catch any other unexpected error, and set custom code for error = 1
-            callback(null, 1, err);
-        });
+  fetch(request, { headers })
+    .then(async (response) => {
+      // Handle non-2xx responses immediately
+      if (!response.ok) {
+        return callback(null, response.status, null);
+      }
+
+      const contentType = response.headers.get("Content-Type");
+
+      if (contentType && contentType.includes("json")) {
+        try {
+          // Using await here flattens the promise chain and makes it easier to catch parsing errors
+          const json = (await response.json()) as T;
+          return callback(json, response.status, null);
+        } catch (parseError) {
+          // Handle cases where the server sends invalid JSON
+          return callback(null, response.status, parseError);
+        }
+      }
+
+      // Fallback for non-JSON successful responses
+      return callback(null, response.status, null);
+    })
+    .catch((err) => {
+      // Catch network-level errors or CORS failures
+      callback(null, 1, err);
+    });
 }
 
 export { performRequest };
