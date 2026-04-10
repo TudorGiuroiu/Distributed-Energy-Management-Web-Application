@@ -218,7 +218,6 @@
                 <version>3.0.0</version>
                 <configuration>
                     <configLocation>checkstyle.xml</configLocation>
-                    <!--<failsOnError>true</failsOnError> -->
                     <consoleOutput>true</consoleOutput>
                     <violationSeverity>error</violationSeverity>
                     <failOnViolation>true</failOnViolation>
