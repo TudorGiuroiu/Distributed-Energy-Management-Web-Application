@@ -1,62 +1,31 @@
-.chat-container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-}
-
-.messages-container {
-    max-height: 400px;
-    overflow-y: auto;
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.message-box {
-    padding: 0.5rem 1rem;
-    border-radius: 12px;
-    max-width: 60%;
-    word-wrap: break-word;
-}
-
 .message-box.sender {
-    align-self: flex-end;
-    background-color: #d1e7dd;
-    color: #0f5132;
+  align-self: flex-end;
+  background-color: #d1e7dd;
+  color: #0b3d2e; /* darker for better contrast */
 }
 
 .message-box.receiver {
-    align-self: flex-start;
-    background-color: #f8d7da;
-    color: #842029;
+  align-self: flex-start;
+  background-color: #f8d7da;
+  color: #5a1a1f; /* darker red text for readability */
 }
 
 .typing-notification {
-    padding: 0.5rem 1rem;
-    background-color: #f0f0f0;
-    color: #888;
-    border-radius: 8px;
-    max-width: 60%;
-    align-self: flex-start;
-    font-style: italic;
+  padding: 0.5rem 1rem;
+  background-color: #f0f0f0;
+  color: #4a4a4a; /* stronger contrast than #888 */
+  border-radius: 8px;
+  max-width: 60%;
+  align-self: flex-start;
+  font-style: italic;
 }
 
 .seen-notification {
-    padding: 0.5rem 1rem;
-    background-color: #e0f7fa;
-    color: #006064;
-    border-radius: 8px;
-    max-width: 60%;
-    align-self: flex-start;
-    font-style: italic;
-}
-
-.message-timestamp {
-    font-size: 0.8rem;
-    color: #666;
-    text-align: right;
-    margin-top: 0.2rem;
+  padding: 0.5rem 1rem;
+  background-color: #e0f7fa;
+  color: #00363a; /* darker teal */
+  border-radius: 8px;
+  max-width: 60%;
+  align-self: flex-start;
+  font-style: italic;
 }
